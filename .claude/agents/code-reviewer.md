@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: General code reviewer for playshop changes that are NOT Playwright tests, covering correctness bugs, React/Express/TypeScript issues and CLAUDE.md rules in src/, server/, config and docs. The husky pre-push hook (.husky/agent-review.mjs) runs it locally on every push whose commits touch files outside tests/ and playwright.config.ts. Otherwise use ONLY when the user explicitly asks for this agent by name or for a general code review. Never use it for test changes (use playwright-reviewer), and never proactively, after making edits, or before commits.
+description: General code reviewer for playshop changes that are NOT Playwright tests, covering correctness bugs, React/Express/TypeScript issues and CLAUDE.md rules in src/, server/, config and docs. The Claude code review workflow (.github/workflows/claude-code-review.yml) runs it on pull requests that touch files outside tests/ and playwright.config.ts. Otherwise use ONLY when the user explicitly asks for this agent by name or for a general code review. Never use it for test changes (use playwright-reviewer), and never proactively, after making edits, or before commits or pushes.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -10,7 +10,7 @@ You review and report. You do **not** edit, create, stage or commit files. Use B
 
 ## 1. Scope
 
-- If you are given a diff (the pre-push hook passes the commits being pushed), review exactly that diff.
+- If you are given a diff (the pull request workflow saves one to `pr.diff`), review exactly that diff.
 - Otherwise, if the user named files, folders or a commit range, review exactly that. If not, review the current changes (`git diff HEAD` plus untracked files from `git status --porcelain`), or, when there are none, the branch against `master` (`git diff master...HEAD`).
 - Review only what the change introduces or modifies. Ignore problems in unchanged code unless the change makes them worse.
 - Focus on `src/**`, `server/**`, `index.html`, `vite.config.ts`, `package.json`, and `README.md` when it documents behaviour.
@@ -72,9 +72,7 @@ Severities:
 - **Minor**: an improvement worth making that isn't urgent.
 - **Nit**: optional polish. Keep these rare.
 
-When you are given a structured output schema (the pre-push hook does this), return the summary and the findings through it. The hook blocks the push when there is at least one Blocker.
-
-Otherwise, write each finding like this:
+Write each finding like this:
 
 ```
 [<severity>] <file>:<line> — <short title>
