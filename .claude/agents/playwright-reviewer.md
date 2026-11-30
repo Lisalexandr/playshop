@@ -25,7 +25,7 @@ Before you judge anything, read:
 - The full files the diff touches, not just the hunks, including their `beforeEach`/`afterEach` hooks and fixtures, so you know what each changed test already gets.
 - The existing specs in `tests/`, to see the patterns already in use: `request.post('/api/test/reset')` in `beforeEach`, credentials from `process.env` (`TEST_USER_*`, `TEST_PASSWORD_*`), `getByRole` and `getByLabel` first and `getByTestId` as the fallback.
 
-Then run `npx eslint <changed test files>` and `npx tsc --noEmit`. The pull request workflow installs dependencies so both can run, because `git commit --no-verify` can skip the lint-staged ESLint run. The ESLint config includes `eslint-plugin-playwright` (recommended). Report what they find as findings, and don't repeat the same issue in your own words.
+Then run `npx eslint <changed test files>` and `npx tsc --noEmit`. In the pull request workflow, read their output from `checks.txt` instead of running them. `git commit --no-verify` can skip the lint-staged ESLint run, so don't assume lint already passed. The ESLint config includes `eslint-plugin-playwright` (recommended). Report what they find as findings, and don't repeat the same issue in your own words.
 
 ## 3. Playwright checklist
 

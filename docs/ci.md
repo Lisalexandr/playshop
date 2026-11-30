@@ -30,7 +30,7 @@ You need the [Claude Code CLI](https://code.claude.com) installed and signed in,
 | `playwright-reviewer` | `tests/`, `playwright.config.ts`             | `.claude/agents/playwright-reviewer.md` |
 | `code-reviewer`       | Everything else (except `package-lock.json`) | `.claude/agents/code-reviewer.md`       |
 
-An agent with nothing to review is skipped. Draft PRs are reviewed when marked ready, and fork PRs are skipped. Findings are labelled Blocker, Major, Minor or Nit. An agent's check fails when it reports a Blocker. The agents can run ESLint and `tsc` on the PR. To change what gets flagged, edit the agent's `.md` file.
+An agent with nothing to review is skipped. Draft PRs are reviewed when marked ready, and fork PRs are skipped. Findings are labelled Blocker, Major, Minor or Nit. An agent's check fails when it reports a Blocker. The agents get ESLint results for the changed files and `tsc` results with the diff. To change what gets flagged, edit the agent's `.md` file.
 
 A new push to a PR cancels its runs still in progress.
 
