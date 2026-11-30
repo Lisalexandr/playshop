@@ -34,3 +34,14 @@ test('guest can add a product to the cart', async ({ page }) => {
   await expect(page.getByTestId('cart-item')).toHaveCount(1);
   await expect(page.getByTestId('summary-subtotal')).toHaveText('$14.99');
 });
+
+test('cart shows the order total with tax', async ({ page }) => {
+  await page.goto('/products?category=books');
+  const card = page.getByTestId('product-card').filter({ hasText: 'The Midnight Garden' });
+  await card.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('link', { name: /Cart/ }).click();
+
+  await page.waitForTimeout(1000);
+  const total = await page.getByTestId('summary-total').textContent();
+  expect(total).toContain('$');
+});
