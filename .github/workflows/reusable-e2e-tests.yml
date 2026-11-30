@@ -1,6 +1,6 @@
-name: E2E tests
+name: "Reusable: run E2E tests"
 
-# Reusable workflow: builds the app, runs the Playwright E2E tests on the checked-out commit,
+# Builds the app, runs the Playwright E2E tests on the checked-out commit,
 # and uploads the HTML report as the playwright-report artifact.
 on:
   workflow_call:
@@ -8,9 +8,6 @@ on:
       tests-ran:
         description: "'true' when the test step ran, whether the tests passed or failed"
         value: ${{ jobs.build-and-test.outputs.tests-ran }}
-      sha:
-        description: Commit the tests ran on
-        value: ${{ jobs.build-and-test.outputs.sha }}
 
 permissions:
   contents: read
@@ -21,7 +18,6 @@ jobs:
     timeout-minutes: 20
     outputs:
       tests-ran: ${{ steps.tests.outcome == 'success' || steps.tests.outcome == 'failure' }}
-      sha: ${{ steps.checkout.outputs.commit }}
     env:
       # .env is git-ignored. These are the public seeded demo accounts documented in README.md.
       # TODO: Move test accounts to a separate .env.test file and load it in the test setup.
@@ -38,7 +34,6 @@ jobs:
       TEST_PASSWORD_ADMIN: Admin123!
     steps:
       - uses: actions/checkout@v7
-        id: checkout
 
       - uses: actions/setup-node@v7
         with:
@@ -48,7 +43,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
+      # The tests run against the dev server, so this only checks that the production build compiles.
+      - name: Check the production build
         run: npm run build
 
       - name: Install Playwright browsers

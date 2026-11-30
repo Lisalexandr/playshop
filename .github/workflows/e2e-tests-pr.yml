@@ -1,0 +1,27 @@
+name: E2E tests (pull request)
+
+# Runs the E2E tests on every pull request and publishes the report, linked from the PR.
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    uses: ./.github/workflows/reusable-e2e-tests.yml
+
+  publish-report:
+    needs: e2e
+    # Publish whenever the tests ran, pass or fail. Fork PRs get a read-only token and can't push to gh-pages.
+    if: ${{ !cancelled() && needs.e2e.outputs.tests-ran == 'true' && !github.event.pull_request.head.repo.fork }}
+    permissions:
+      contents: write # push the report to the gh-pages branch
+      pull-requests: write # post the report link on the PR
+    uses: ./.github/workflows/reusable-publish-report.yml
+    with:
+      result: ${{ needs.e2e.result }}
