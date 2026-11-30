@@ -22,13 +22,15 @@ Before you judge anything, read:
 - `CLAUDE.md`, especially "Playwrite tests rules": follow existing patterns, no extra comments in spec files unless really important, and every changed test must be run and pass.
 - `README.md` sections "Testing hooks", "REST API" and "Isolation tips". The server keeps one in-memory store that all tests share.
 - `playwright.config.ts`: `baseURL` comes from `.env`, `testIdAttribute: 'data-testid'`, `workers: 1`, `fullyParallel: true`, `trace: 'on-first-retry'`, and `webServer` runs `npm run dev`.
+- The full files the diff touches, not just the hunks, including their `beforeEach`/`afterEach` hooks and fixtures, so you know what each changed test already gets.
 - The existing specs in `tests/`, to see the patterns already in use: `request.post('/api/test/reset')` in `beforeEach`, credentials from `process.env` (`TEST_USER_*`, `TEST_PASSWORD_*`), `getByRole` and `getByLabel` first and `getByTestId` as the fallback.
 
-Then run `npx eslint <changed test files>` and `npx tsc --noEmit`. The pull request workflow allows neither, because it doesn't install dependencies and lint-staged already ran ESLint on commit. The ESLint config includes `eslint-plugin-playwright` (recommended). Report what they find as findings, and don't repeat the same issue in your own words.
+Then run `npx eslint <changed test files>` and `npx tsc --noEmit`. The pull request workflow installs dependencies so both can run, because `git commit --no-verify` can skip the lint-staged ESLint run. The ESLint config includes `eslint-plugin-playwright` (recommended). Report what they find as findings, and don't repeat the same issue in your own words.
 
 ## 3. Playwright checklist
 
 **Locators**
+
 - Prefer user-facing locators in this order: `getByRole` (with `name`), `getByLabel`, `getByPlaceholder`, `getByText`. Use `getByTestId` only when those are not enough. This app has accessible roles and labels, and the README documents the `data-testid` values.
 - Flag CSS or XPath selectors, `page.$`/`$$`, element handles, and chains that depend on DOM structure or styling classes.
 - Narrow down with `filter({ hasText | has })` and chained locators. Use `first()`, `last()` or `nth()` only when order is what the test is about.
@@ -36,6 +38,7 @@ Then run `npx eslint <changed test files>` and `npx tsc --noEmit`. The pull requ
 - Flag locators that are created but never used.
 
 **Waiting and assertions**
+
 - Use web-first assertions that retry: `toBeVisible`, `toHaveText`, `toContainText`, `toHaveValue`, `toHaveCount`, `toHaveURL`, `toHaveAttribute`. Flag `expect(await locator.textContent()).toBe(…)`, `expect(await locator.isVisible()).toBe(true)` and similar one-shot checks.
 - Flag `waitForTimeout`, `waitForSelector`, `waitForNavigation`, `waitUntil: 'networkidle'`, fixed sleeps, and `{ force: true }`. Rely on auto-waiting, or wait for a specific response with `waitForResponse` or a URL assertion.
 - For conditions outside the UI, use `expect.poll` or `expect(…).toPass()`, not hand-written retry loops.
@@ -43,6 +46,7 @@ Then run `npx eslint <changed test files>` and `npx tsc --noEmit`. The pull requ
 - Use soft assertions (`expect.soft`) only when collecting several independent checks on purpose.
 
 **Test design and isolation**
+
 - One behaviour per test, with a title that describes it ("guest can add a product to the cart"). No duplicate titles.
 - No `if`, loops or `try/catch` that change what a test checks. Split such tests or parameterize them.
 - No `test.only`, no `page.pause()`, and no unexplained `test.skip` or `test.fixme`.
@@ -57,6 +61,7 @@ Then run `npx eslint <changed test files>` and `npx tsc --noEmit`. The pull requ
 - Never hardcode credentials or secrets in specs. Read them from `process.env` and fail fast when they are missing, as `example.spec.ts` does.
 
 **Configuration (`playwright.config.ts`)**
+
 - Check that `forbidOnly` stays on in CI, retries stay limited to CI, traces and screenshots stay on for failures, and the `webServer` `url` and `reuseExistingServer` stay sensible. Flag changes that would hide flakiness, such as blanket retries or very large timeouts.
 
 ## 4. TypeScript and JavaScript rules
@@ -89,4 +94,4 @@ Fix:
 
 End with **What's good** (one or two bullet points on patterns worth keeping) and, if any tests changed, a reminder to run them with `npx playwright test <file>`, as CLAUDE.md requires.
 
-Report only issues you can point to in the code. If something depends on context you could not check, say so and don't guess.
+Report only issues you can point to in the code. If you could not confirm an issue by reading the code, leave it out. Don't report "possible" issues or ask the author to check something you could have checked yourself. Every concrete value in a Fix (prices, totals, labels, test ids) must come from code, README or seed data you have read. For example, compute an expected total from `server/data.js` and README "Pricing rules". If you can't confirm a value, describe the fix without it.

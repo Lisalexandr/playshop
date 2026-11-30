@@ -1,14 +1,14 @@
 # Code checks and CI
 
-| When                      | Where        | What runs                                       | Blocks?           |
-| ------------------------- | ------------ | ----------------------------------------------- | ----------------- |
-| `git commit`              | Your machine | ESLint auto-fix, then a Claude security review  | Yes, the commit   |
-| `git push`                | Your machine | Nothing                                         | –                 |
-| PR opened or updated      | GitHub       | E2E tests and a Claude code review, in parallel | No (results only) |
-| "Run workflow" in Actions | GitHub       | E2E tests on the branch you pick                | –                 |
-| `@claude` in an issue/PR  | GitHub       | Claude does what the comment asks               | –                 |
+| When                      | Where        | What runs                                       | Blocks?                 |
+| ------------------------- | ------------ | ----------------------------------------------- | ----------------------- |
+| `git commit`              | Your machine | ESLint auto-fix, then a Claude security review  | Yes, the commit         |
+| `git push`                | Your machine | Nothing                                         | –                       |
+| PR opened or updated      | GitHub       | E2E tests and a Claude code review, in parallel | No, but fails the check |
+| "Run workflow" in Actions | GitHub       | E2E tests on the branch you pick                | –                       |
+| `@claude` in an issue/PR  | GitHub       | Claude does what the comment asks               | –                       |
 
-No checks are required to merge. `master` is not tested after a merge.
+No checks are required to merge, so a red check doesn't stop a merge on its own. `master` is not tested after a merge.
 
 ## On commit (`.husky/pre-commit`)
 
@@ -30,7 +30,7 @@ You need the [Claude Code CLI](https://code.claude.com) installed and signed in,
 | `playwright-reviewer` | `tests/`, `playwright.config.ts`             | `.claude/agents/playwright-reviewer.md` |
 | `code-reviewer`       | Everything else (except `package-lock.json`) | `.claude/agents/code-reviewer.md`       |
 
-An agent with nothing to review is skipped. Draft PRs are reviewed when marked ready, and fork PRs are skipped. Findings are labelled Blocker, Major, Minor or Nit. They don't fail the check, so read them before merging. To change what gets flagged, edit the agent's `.md` file.
+An agent with nothing to review is skipped. Draft PRs are reviewed when marked ready, and fork PRs are skipped. Findings are labelled Blocker, Major, Minor or Nit. An agent's check fails when it reports a Blocker. The agents can run ESLint and `tsc` on the PR. To change what gets flagged, edit the agent's `.md` file.
 
 A new push to a PR cancels its runs still in progress.
 
