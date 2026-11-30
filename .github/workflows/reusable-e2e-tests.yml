@@ -1,4 +1,4 @@
-name: "Reusable: run E2E tests"
+name: 'Reusable: run E2E tests'
 
 # Builds the app, runs the Playwright E2E tests on the checked-out commit,
 # and uploads the HTML report as the playwright-report artifact.

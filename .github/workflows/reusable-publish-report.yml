@@ -1,4 +1,4 @@
-name: "Reusable: publish Playwright report"
+name: 'Reusable: publish Playwright report'
 
 # Publishes the playwright-report artifact of the calling run to GitHub Pages
 # and links it from the run summary (and from the PR on pull_request runs).
