@@ -1,6 +1,6 @@
-name: Publish Playwright report
+name: "Reusable: publish Playwright report"
 
-# Reusable workflow: publishes the playwright-report artifact of the calling run to GitHub Pages
+# Publishes the playwright-report artifact of the calling run to GitHub Pages
 # and links it from the run summary (and from the PR on pull_request runs).
 on:
   workflow_call:
@@ -9,14 +9,11 @@ on:
         description: Result of the E2E test job (success or failure)
         required: true
         type: string
-      sha:
-        description: Commit to name in the report link
-        required: true
-        type: string
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Permissions come from the calling job: contents: write to push gh-pages,
     # plus pull-requests: write on pull_request runs to post the link.
     concurrency:
@@ -73,7 +70,8 @@ jobs:
         env:
           URL: ${{ steps.publish.outputs.url }}
           RESULT: ${{ inputs.result }}
-          SHA: ${{ inputs.sha }}
+          # On PRs, the head commit reviewers know rather than the merge commit the tests ran on.
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           body="$MARKER
           **Playwright report** for ${SHA:0:7} (tests: ${RESULT}): ${URL}

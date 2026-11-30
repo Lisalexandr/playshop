@@ -1,0 +1,48 @@
+# Code checks and CI
+
+| When                      | Where        | What runs                                       | Blocks?           |
+| ------------------------- | ------------ | ----------------------------------------------- | ----------------- |
+| `git commit`              | Your machine | ESLint auto-fix, then a Claude security review  | Yes, the commit   |
+| `git push`                | Your machine | Nothing                                         | –                 |
+| PR opened or updated      | GitHub       | E2E tests and a Claude code review, in parallel | No (results only) |
+| "Run workflow" in Actions | GitHub       | E2E tests on the branch you pick                | –                 |
+| `@claude` in an issue/PR  | GitHub       | Claude does what the comment asks               | –                 |
+
+No checks are required to merge. `master` is not tested after a merge.
+
+## On commit (`.husky/pre-commit`)
+
+Husky installs the hook when you run `npm install`.
+
+1. **lint-staged** runs `eslint --fix` on staged `*.js`, `*.ts` and `*.tsx` files. Errors it can't fix block the commit.
+2. **Security review** (`.husky/security-review.mjs`) sends the staged diff to the `security-reviewer` agent. The commit is blocked unless it returns PASS. It reports only exploitable vulnerabilities, not style or bugs.
+
+You need the [Claude Code CLI](https://code.claude.com) installed and signed in, or every commit is blocked. `--no-verify` skips both steps. Don't use it to get past a security finding.
+
+## On pull requests
+
+**E2E tests (pull request)**: builds the app, runs the Playwright tests in Chromium, and publishes the HTML report to GitHub Pages. A PR comment links to the report and is updated on each push. Reports are kept for 14 days, and fork PRs get no report.
+
+**Claude code review**: reviews the PR with the repo's own agents and posts inline comments plus a summary comment per agent:
+
+| Agent                 | Reviews                                      | Rules in                                |
+| --------------------- | -------------------------------------------- | --------------------------------------- |
+| `playwright-reviewer` | `tests/`, `playwright.config.ts`             | `.claude/agents/playwright-reviewer.md` |
+| `code-reviewer`       | Everything else (except `package-lock.json`) | `.claude/agents/code-reviewer.md`       |
+
+An agent with nothing to review is skipped. Draft PRs are reviewed when marked ready, and fork PRs are skipped. Findings are labelled Blocker, Major, Minor or Nit. They don't fail the check, so read them before merging. To change what gets flagged, edit the agent's `.md` file.
+
+A new push to a PR cancels its runs still in progress.
+
+## Files
+
+| File                                            | Purpose                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------- |
+| `.github/workflows/e2e-tests-pr.yml`            | E2E tests on pull requests                                    |
+| `.github/workflows/e2e-tests-manual.yml`        | E2E tests from the Actions tab                                |
+| `.github/workflows/reusable-e2e-tests.yml`      | Shared test job used by both of the above                     |
+| `.github/workflows/reusable-publish-report.yml` | Shared job that publishes the report to the `gh-pages` branch |
+| `.github/workflows/claude-code-review.yml`      | Claude code review on pull requests                           |
+| `.github/workflows/claude-mentions.yml`         | Responds to `@claude`                                         |
+
+The Claude workflows use the `CLAUDE_CODE_OAUTH_TOKEN` repository secret.

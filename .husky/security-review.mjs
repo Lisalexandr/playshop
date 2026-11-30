@@ -50,10 +50,7 @@ const run = spawnSync(
   { input: `Review this staged diff (git diff --cached):\n\n${diff}\n`, encoding: 'utf8', env, maxBuffer },
 );
 
-if (run.error?.code === 'ENOENT') {
-  console.log('security-review: claude CLI not found, skipping');
-  process.exit(0);
-}
+if (run.error?.code === 'ENOENT') block('claude CLI not found, install and sign in to Claude Code');
 if (run.error || run.status !== 0) block('review failed to run', run.error?.message ?? `${run.stdout}${run.stderr}`);
 
 let review;
