@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
 description: Security reviewer for staged or pending changes in playshop. Use before committing, or when asked for a security review of the current diff. Reports only high-confidence, exploitable vulnerabilities introduced by the change and ends with a PASS/FAIL verdict. The husky pre-commit hook runs it headless on every commit.
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, StructuredOutput
 model: sonnet
 ---
 
