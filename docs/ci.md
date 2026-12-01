@@ -19,6 +19,8 @@ Husky installs the hook when you run `npm install`.
 
 You need the [Claude Code CLI](https://code.claude.com) installed and signed in, or every commit is blocked. `--no-verify` skips both steps. Don't use it to get past a security finding.
 
+After you write the message, `.husky/commit-msg` adds the Jira key from the branch name to it. It never blocks a commit. See [jira.md](jira.md).
+
 ## On pull requests
 
 **E2E tests (pull request)**: builds the app, runs the Playwright tests in Chromium, and publishes the HTML report to GitHub Pages. A PR comment links to the report and is updated on each push. Reports are kept for 14 days, and fork PRs get no report.
