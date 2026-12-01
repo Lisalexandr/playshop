@@ -59,3 +59,10 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Before writing new or changing existing tests, analyze patterns, practices and approaches that are already used in this repo
 - Do not add extra comments to spec files unless it's really important
 - After changing the test or writing a new one always run it and make sure it pass
+
+## 6. Git workflow
+
+**Mandatory: always start work from the latest `master`.**
+
+- Before starting any work, check out `master` and pull the latest changes: `git checkout master && git pull origin master`
+- Create the branch for the new work from the updated `master`. Never start from another feature branch
