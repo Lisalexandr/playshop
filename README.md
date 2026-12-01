@@ -38,13 +38,15 @@ Production-like mode on a single port: `npm start`, then open http://localhost:3
 
 ### User accounts
 
-| Email                | Password       | Behaviour                                                     |
-| -------------------- | -------------- | ------------------------------------------------------------- |
-| `alice@example.com`  | `Password123!` | Customer with a saved address and one past order (`ORD-1001`) |
-| `bob@example.com`    | `Password123!` | Customer with no address and no orders                        |
-| `locked@example.com` | `Password123!` | Locked account: sign-in fails with an error                   |
-| `slow@example.com`   | `Password123!` | Every authenticated request takes ~2.5 s                      |
-| `admin@example.com`  | `Admin123!`    | Admin: can open `/admin`                                      |
+The credentials are stored as GitHub repository secrets. For local runs, copy `.env.example` to `.env` and fill in the values.
+
+| Email             | Password              | Behaviour                                                     |
+| ----------------- | --------------------- | ------------------------------------------------------------- |
+| `TEST_USER_1`     | `TEST_PASSWORD_1`     | Customer with a saved address and one past order (`ORD-1001`) |
+| `TEST_USER_2`     | `TEST_PASSWORD_2`     | Customer with no address and no orders                        |
+| `TEST_USER_3`     | `TEST_PASSWORD_3`     | Locked account: sign-in fails with an error                   |
+| `TEST_USER_4`     | `TEST_PASSWORD_4`     | Every authenticated request takes ~2.5 s                      |
+| `TEST_USER_ADMIN` | `TEST_PASSWORD_ADMIN` | Admin: can open `/admin`                                      |
 
 You can also register new users at `/register`. They exist until the server restarts or the data is reset.
 
@@ -154,7 +156,7 @@ A short map of the Playwright docs (https://playwright.dev/docs/intro) to concre
 | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | **Locators** (`getByRole`, `getByLabel`, `getByTestId`, `filter`, `nth`)            | [Locators](https://playwright.dev/docs/locators)                                                          | Find a product card by its name, then click its "Add to cart" button                                                      |
 | **Web-first assertions** (`toHaveText`, `toHaveCount`, `toHaveURL`, `toBeDisabled`) | [Assertions](https://playwright.dev/docs/test-assertions)                                                 | Check the cart badge, the results count, and that the out-of-stock button is disabled                                     |
-| **Auto-waiting**                                                                    | [Auto-waiting](https://playwright.dev/docs/actionability)                                                 | `slow@example.com`: assertions should pass without any `waitForTimeout`                                                   |
+| **Auto-waiting**                                                                    | [Auto-waiting](https://playwright.dev/docs/actionability)                                                 | `TEST_USER_4`: assertions should pass without any `waitForTimeout`                                                        |
 | **Actions** (`fill`, `selectOption`, `check`, `press`)                              | [Actions](https://playwright.dev/docs/input)                                                              | Checkout forms, size dropdown, sort select, shipping radios, terms checkbox                                               |
 | **Dialogs**                                                                         | [Dialogs](https://playwright.dev/docs/dialogs)                                                            | Removing a cart item and cancelling an order both open `confirm()`. Try accepting and dismissing.                         |
 | **Downloads**                                                                       | [Downloads](https://playwright.dev/docs/downloads)                                                        | "Download invoice": check the file name and its contents                                                                  |
@@ -181,7 +183,7 @@ A short map of the Playwright docs (https://playwright.dev/docs/intro) to concre
 3. The Smartwatch shows "Out of stock" and its button is disabled.
 4. Adding running shoes without a size shows "Please select a size".
 5. Pagination: page 1 has 6 cards, page 2 has 4.
-6. Sign in as `locked@example.com` and check the error message.
+6. Sign in as `TEST_USER_3` and check the error message.
 7. A guest who opens `/checkout` is redirected to sign in, then sent back after signing in.
 8. Cart math: add 2 × Yoga Mat and 1 × Book, then check subtotal, shipping, tax, and total.
 9. `WELCOME20` is rejected under $100 and accepted at $100 or more.
