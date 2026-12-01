@@ -1,0 +1,11 @@
+# Adds "Refs: KAN-123" to the commit message when the branch name has a Jira key and the message has none.
+[ -e "$(git rev-parse --git-path MERGE_HEAD)" ] && exit 0
+
+key=$(git symbolic-ref --short -q HEAD | grep -oiE 'KAN-[0-9]+' | head -n 1 | tr '[:lower:]' '[:upper:]')
+[ -z "$key" ] && exit 0
+
+msg=$(grep -v '^#' "$1")
+printf '%s' "$msg" | grep -q '[^[:space:]]' || exit 0
+printf '%s' "$msg" | grep -qiE 'KAN-[0-9]+' && exit 0
+
+git interpret-trailers --in-place --trailer "Refs: $key" "$1"

@@ -226,7 +226,7 @@ playshop/
 └── vite.config.ts
 ```
 
-Commit checks, CI and code review are described in [docs/ci.md](docs/ci.md).
+Commit checks, CI and code review are described in [docs/ci.md](docs/ci.md). Linking work to Jira tickets is described in [docs/jira.md](docs/jira.md).
 
 ⚠️ This is a training sandbox. Passwords are stored in plain text and tokens are signed with a hard-coded secret. Never use this
 code as a real authentication system.
