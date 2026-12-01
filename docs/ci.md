@@ -5,6 +5,7 @@
 | `git commit`              | Your machine | ESLint auto-fix, then a Claude security review  | Yes, the commit         |
 | `git push`                | Your machine | Nothing                                         | –                       |
 | PR opened or updated      | GitHub       | E2E tests and a Claude code review, in parallel | No, but fails the check |
+| PR opened or merged       | GitHub       | Moves the PR's `KAN` tickets in Jira            | No, but fails the check |
 | "Run workflow" in Actions | GitHub       | E2E tests on the branch you pick                | –                       |
 | `@claude` in an issue/PR  | GitHub       | Claude does what the comment asks               | –                       |
 
@@ -36,6 +37,8 @@ An agent with nothing to review is skipped. Draft PRs are reviewed when marked r
 
 A new push to a PR cancels its runs still in progress.
 
+**Jira ticket status**: moves the `KAN` tickets named in the PR's branch name or title to In Progress when the PR is opened or reopened, and to Done when it is merged. See [jira.md](jira.md).
+
 ## Files
 
 | File                                            | Purpose                                                       |
@@ -46,5 +49,6 @@ A new push to a PR cancels its runs still in progress.
 | `.github/workflows/reusable-publish-report.yml` | Shared job that publishes the report to the `gh-pages` branch |
 | `.github/workflows/claude-code-review.yml`      | Claude code review on pull requests                           |
 | `.github/workflows/claude-mentions.yml`         | Responds to `@claude`                                         |
+| `.github/workflows/jira-transition.yml`         | Moves `KAN` tickets in Jira when a PR is opened or merged     |
 
-The Claude workflows use the `CLAUDE_CODE_OAUTH_TOKEN` repository secret.
+The Claude workflows use the `CLAUDE_CODE_OAUTH_TOKEN` repository secret. The Jira workflow uses the `JIRA_*` secrets in [jira.md](jira.md).
