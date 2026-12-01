@@ -35,20 +35,39 @@ jobs:
             exit 1
           fi
 
-          jira() { curl -sS --fail-with-body -u "$JIRA_USER_EMAIL:$JIRA_API_TOKEN" -H 'Content-Type: application/json' "$@"; }
+          # On failure, prints Jira's response to the log so it says why.
+          jira() {
+            local out
+            if ! out=$(curl -sS --fail-with-body -u "$JIRA_USER_EMAIL:$JIRA_API_TOKEN" -H 'Content-Type: application/json' "$@"); then
+              echo "$out" >&2
+              return 1
+            fi
+            echo "$out"
+          }
 
+          failed=0
           for key in $keys; do
             api="${JIRA_BASE_URL%/}/rest/api/3/issue/$key"
-            status=$(jira "$api?fields=status" | jq -r '.fields.status.name')
+            if ! status=$(jira "$api?fields=status" | jq -r '.fields.status.name'); then
+              echo "::error::$key: could not read its status."
+              failed=1; continue
+            fi
             if [ "$status" = "$TARGET" ]; then
               echo "$key is already in $TARGET."
               continue
             fi
-            id=$(jira "$api/transitions" | jq -r --arg to "$TARGET" 'first(.transitions[] | select(.to.name == $to) | .id) // empty')
+            if ! id=$(jira "$api/transitions" | jq -r --arg to "$TARGET" 'first(.transitions[] | select(.to.name == $to) | .id) // empty'); then
+              echo "::error::$key: could not read its transitions."
+              failed=1; continue
+            fi
             if [ -z "$id" ]; then
               echo "::error::$key can't move from $status to $TARGET."
-              exit 1
+              failed=1; continue
             fi
-            jira -X POST "$api/transitions" -d "{\"transition\":{\"id\":\"$id\"}}" > /dev/null
+            if ! jira -X POST "$api/transitions" -d "{\"transition\":{\"id\":\"$id\"}}" > /dev/null; then
+              echo "::error::$key: the transition to $TARGET failed."
+              failed=1; continue
+            fi
             echo "$key: $status → $TARGET"
           done
+          exit $failed

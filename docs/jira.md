@@ -35,7 +35,7 @@ The **Jira ticket status** workflow (`.github/workflows/jira-transition.yml`) mo
 
 A PR closed without merging leaves its tickets alone, and a ticket already in that status is skipped. A PR with several keys moves all of them. Commit messages aren't read. Fork PRs are skipped, because they get no secrets.
 
-The workflow calls the Jira REST API itself, so it doesn't depend on GitHub for Jira. If a key doesn't exist or Jira rejects the call, the workflow's check fails and the run log says why. Like the other checks, it doesn't block a merge.
+The workflow calls the Jira REST API itself, so it doesn't depend on GitHub for Jira. If a key doesn't exist or Jira rejects the call, the workflow's check fails and the run log says why. If one key fails, the others still move. Like the other checks, it doesn't block a merge.
 
 ### One-time setup: Jira secrets
 
