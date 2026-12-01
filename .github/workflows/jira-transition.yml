@@ -1,0 +1,54 @@
+name: Jira ticket status
+
+# Moves the KAN tickets named in a PR's branch name or title on the Jira board:
+# to In Progress when the PR is opened or reopened, and to Done when it is merged.
+on:
+  pull_request:
+    types: [opened, reopened, closed]
+
+permissions: {}
+
+jobs:
+  transition:
+    # A PR closed without merging leaves its tickets alone. Fork PRs get no secrets.
+    if: ${{ (github.event.action != 'closed' || github.event.pull_request.merged) && !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Move tickets to ${{ github.event.action == 'closed' && 'Done' || 'In Progress' }}
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_USER_EMAIL: ${{ secrets.JIRA_USER_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          BRANCH: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          TARGET: ${{ github.event.action == 'closed' && 'Done' || 'In Progress' }}
+        run: |
+          set -euo pipefail
+          keys=$(printf '%s\n%s\n' "$BRANCH" "$TITLE" | grep -oiE 'KAN-[0-9]+' | tr '[:lower:]' '[:upper:]' | sort -u || true)
+          if [ -z "$keys" ]; then
+            echo "No KAN key in the branch name or PR title."
+            exit 0
+          fi
+          if [ -z "$JIRA_BASE_URL" ] || [ -z "$JIRA_USER_EMAIL" ] || [ -z "$JIRA_API_TOKEN" ]; then
+            echo "::error::Set the JIRA_BASE_URL, JIRA_USER_EMAIL and JIRA_API_TOKEN repository secrets. See docs/jira.md."
+            exit 1
+          fi
+
+          jira() { curl -sS --fail-with-body -u "$JIRA_USER_EMAIL:$JIRA_API_TOKEN" -H 'Content-Type: application/json' "$@"; }
+
+          for key in $keys; do
+            api="${JIRA_BASE_URL%/}/rest/api/3/issue/$key"
+            status=$(jira "$api?fields=status" | jq -r '.fields.status.name')
+            if [ "$status" = "$TARGET" ]; then
+              echo "$key is already in $TARGET."
+              continue
+            fi
+            id=$(jira "$api/transitions" | jq -r --arg to "$TARGET" 'first(.transitions[] | select(.to.name == $to) | .id) // empty')
+            if [ -z "$id" ]; then
+              echo "::error::$key can't move from $status to $TARGET."
+              exit 1
+            fi
+            jira -X POST "$api/transitions" -d "{\"transition\":{\"id\":\"$id\"}}" > /dev/null
+            echo "$key: $status → $TARGET"
+          done

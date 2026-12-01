@@ -26,27 +26,31 @@ After that, the **Development** panel on each `KAN` ticket shows its branches, c
 
 ## Tickets move with their PRs
 
-Two Jira Automation rules move a ticket on the board when a PR with its key changes:
+The **Jira ticket status** workflow (`.github/workflows/jira-transition.yml`) moves the `KAN` tickets named in a PR's branch name or title:
 
-| PR event | Ticket moves to |
-| -------- | --------------- |
-| Opened   | In Progress     |
-| Merged   | Done            |
+| PR event           | Ticket moves to |
+| ------------------ | --------------- |
+| Opened or reopened | In Progress     |
+| Merged             | Done            |
 
-A PR that is closed without merging doesn't move the ticket. A PR with several keys moves every one of those tickets. The rules need GitHub for Jira (above), because it is what tells Jira about the PR.
+A PR closed without merging leaves its tickets alone, and a ticket already in that status is skipped. A PR with several keys moves all of them. Commit messages aren't read. Fork PRs are skipped, because they get no secrets.
 
-### One-time setup: the automation rules
+The workflow calls the Jira REST API itself, so it doesn't depend on GitHub for Jira. If a key doesn't exist or Jira rejects the call, the workflow's check fails and the run log says why. Like the other checks, it doesn't block a merge.
 
-A Jira admin creates both rules once, in **Project settings → Automation → Create rule** for `KAN`:
+### One-time setup: Jira secrets
 
-| Rule                    | Trigger (under DevOps) | Action                                        |
-| ----------------------- | ---------------------- | --------------------------------------------- |
-| PR opened → In Progress | Pull request created   | Transition work item, destination In Progress |
-| PR merged → Done        | Pull request merged    | Transition work item, destination Done        |
+The workflow signs in to Jira as one user, and the moves show in the ticket history as that user's.
 
-For each rule: pick the trigger, add the action, name the rule as in the table, and turn it on. Leave the rule scope at the `KAN` project.
+1. Signed in as a user who can move `KAN` tickets, open [API tokens](https://id.atlassian.com/manage-profile/security/api-tokens) and click **Create API token** (not the one with scopes).
+2. Add three repository secrets, in **Settings → Secrets and variables → Actions**, or with `gh secret set <name>`:
 
-To check a rule, open a PR with a `KAN` key, then look at the rule's **Audit log** in the Automation page. Jira counts every run against the site's monthly automation limit.
+| Secret            | Value                            |
+| ----------------- | -------------------------------- |
+| `JIRA_BASE_URL`   | `https://playshop.atlassian.net` |
+| `JIRA_USER_EMAIL` | That user's Atlassian email      |
+| `JIRA_API_TOKEN`  | The token from step 1            |
+
+API tokens expire. When the workflow starts failing with `401`, create a new token and update `JIRA_API_TOKEN`.
 
 ## Jira in Claude Code
 
