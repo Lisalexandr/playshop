@@ -24,6 +24,30 @@ A Jira admin does this once:
 
 After that, the **Development** panel on each `KAN` ticket shows its branches, commits and PRs.
 
+## Tickets move with their PRs
+
+Two Jira Automation rules move a ticket on the board when a PR with its key changes:
+
+| PR event | Ticket moves to |
+| -------- | --------------- |
+| Opened   | In Progress     |
+| Merged   | Done            |
+
+A PR that is closed without merging doesn't move the ticket. A PR with several keys moves every one of those tickets. The rules need GitHub for Jira (above), because it is what tells Jira about the PR.
+
+### One-time setup: the automation rules
+
+A Jira admin creates both rules once, in **Project settings → Automation → Create rule** for `KAN`:
+
+| Rule                    | Trigger (under DevOps) | Action                                        |
+| ----------------------- | ---------------------- | --------------------------------------------- |
+| PR opened → In Progress | Pull request created   | Transition work item, destination In Progress |
+| PR merged → Done        | Pull request merged    | Transition work item, destination Done        |
+
+For each rule: pick the trigger, add the action, name the rule as in the table, and turn it on. Leave the rule scope at the `KAN` project.
+
+To check a rule, open a PR with a `KAN` key, then look at the rule's **Audit log** in the Automation page. Jira counts every run against the site's monthly automation limit.
+
 ## Jira in Claude Code
 
 `.mcp.json` adds the Atlassian MCP server, so Claude Code can read and update `KAN` tickets in this repo. The first time you open Claude Code here, approve the `atlassian` server. Then run `/mcp` and sign in to Atlassian. Claude gets the same access to Jira that your Atlassian account has.
