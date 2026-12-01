@@ -19,19 +19,18 @@ jobs:
     outputs:
       tests-ran: ${{ steps.tests.outcome == 'success' || steps.tests.outcome == 'failure' }}
     env:
-      # .env is git-ignored. These are the public seeded demo accounts documented in README.md.
-      # TODO: Move test accounts to a separate .env.test file and load it in the test setup.
+      # .env is git-ignored. Test accounts come from repository secrets; callers pass them with `secrets: inherit`.
       BASE_URL: http://localhost:5173
-      TEST_USER_1: alice@example.com
-      TEST_PASSWORD_1: Password123!
-      TEST_USER_2: bob@example.com
-      TEST_PASSWORD_2: Password123!
-      TEST_USER_3: locked@example.com
-      TEST_PASSWORD_3: Password123!
-      TEST_USER_4: slow@example.com
-      TEST_PASSWORD_4: Password123!
-      TEST_USER_ADMIN: admin@example.com
-      TEST_PASSWORD_ADMIN: Admin123!
+      TEST_USER_1: ${{ secrets.TEST_USER_1 }}
+      TEST_PASSWORD_1: ${{ secrets.TEST_PASSWORD_1 }}
+      TEST_USER_2: ${{ secrets.TEST_USER_2 }}
+      TEST_PASSWORD_2: ${{ secrets.TEST_PASSWORD_2 }}
+      TEST_USER_3: ${{ secrets.TEST_USER_3 }}
+      TEST_PASSWORD_3: ${{ secrets.TEST_PASSWORD_3 }}
+      TEST_USER_4: ${{ secrets.TEST_USER_4 }}
+      TEST_PASSWORD_4: ${{ secrets.TEST_PASSWORD_4 }}
+      TEST_USER_ADMIN: ${{ secrets.TEST_USER_ADMIN }}
+      TEST_PASSWORD_ADMIN: ${{ secrets.TEST_PASSWORD_ADMIN }}
     steps:
       - uses: actions/checkout@v7
 
